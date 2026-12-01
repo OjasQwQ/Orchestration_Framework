@@ -22,13 +22,17 @@ from orchestra.tools import ALL_TOOLS
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="run.py",
-        description="WIZ-14 Agentic AI Orchestra - modular hub-and-spoke agent system",
+        description="Agentic AI Orchestra - modular hub-and-spoke agent system",
     )
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--problem", help="Problem statement as a string")
     source.add_argument("--problem-file", help="Path to a text/markdown problem statement")
     parser.add_argument("--theme", default="", help="Competition theme, e.g. 'AI for a Smarter Tomorrow'")
-    parser.add_argument("--provider", help="openai | gemini | anthropic | openrouter | groq | ollama | mock")
+    parser.add_argument(
+        "--provider",
+        choices=("mock", "openai"),
+        help="model provider (default: inferred from environment)",
+    )
     parser.add_argument("--model", help="Override the model id")
     parser.add_argument("--offline", action="store_true", help="Force the deterministic offline provider")
     parser.add_argument("--quiet", action="store_true", help="Suppress console trace")
@@ -60,14 +64,13 @@ def main(argv: list[str] | None = None) -> int:
         print("error: supply --problem or --problem-file (or --list-tools)", file=sys.stderr)
         return 2
 
-    settings = Settings.from_env(
-        provider=args.provider or None,
-        model=args.model or None,
-        offline=args.offline,
-    )
-    orchestra = Orchestra(settings, echo=not args.quiet)
-
     try:
+        settings = Settings.from_env(
+            provider=args.provider or None,
+            model=args.model or None,
+            offline=args.offline,
+        )
+        orchestra = Orchestra(settings, echo=not args.quiet)
         result = orchestra.run(problem, theme=args.theme)
     except Exception as exc:  # noqa: BLE001
         print(f"\nrun failed: {type(exc).__name__}: {exc}", file=sys.stderr)

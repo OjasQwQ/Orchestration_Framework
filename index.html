@@ -17,9 +17,11 @@
       <div class="composer">
         <label class="label" for="prompt">task or prompt</label>
         <textarea id="prompt" rows="4" placeholder="describe what you want the agents to handle"></textarea>
+        <label class="label" for="theme">theme (optional)</label>
+        <input id="theme" type="text" maxlength="500" placeholder="e.g. ai for a smarter tomorrow" />
         <div class="actions">
           <button id="run">orchestrate</button>
-          <span id="status" class="status"></span>
+          <span id="status" class="status" aria-live="polite"></span>
         </div>
       </div>
     </header>

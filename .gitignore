@@ -1,0 +1,29 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+secrets/
+secrets.*
+*api_key*
+*apikey*
+*API_KEY*
+*APIKEY*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Generated orchestration runs
+runs/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
