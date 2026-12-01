@@ -13,20 +13,10 @@
       <p class="eyebrow">ai for a smarter tomorrow</p>
       <h1>agentic ai orchestra</h1>
       <div class="ornament" aria-hidden="true"></div>
-      <p class="sub">enter a task or prompt and the orchestrator will process it, decompose it, and route each part to the matching sub-agent theme</p>
+      <p class="sub">enter a task or prompt and the orchestrator will route it to specialist agents, verify their work, and synthesize a response</p>
       <div class="composer">
         <label class="label" for="prompt">task or prompt</label>
         <textarea id="prompt" rows="4" placeholder="describe what you want the agents to handle"></textarea>
-        <label class="label" for="theme">theme (optional)</label>
-        <input id="theme" type="text" maxlength="500" placeholder="e.g. ai for a smarter tomorrow" />
-        <label class="label" for="provider">model provider</label>
-        <select id="provider">
-          <option value="">server default</option>
-          <option value="gemini">google gemini</option>
-          <option value="openrouter">openrouter</option>
-          <option value="openai">openai</option>
-          <option value="mock">offline simulation</option>
-        </select>
         <div class="actions">
           <button id="run">orchestrate</button>
           <span id="status" class="status" aria-live="polite"></span>
@@ -35,7 +25,7 @@
     </header>
 
     <section class="panel frame">
-      <div class="row"><h2>architecture</h2><span id="mode" class="pill"></span></div>
+      <div class="row"><h2>architecture</h2><span id="model" class="pill">gemini</span></div>
       <div class="flow">
         <div class="node orchestrator">
           <div class="node-title">primary orchestrator</div>
@@ -56,7 +46,7 @@
           </div>
         </div>
       </div>
-      <p class="note">tasks are processed by the backend orchestrator and routed to the sub-agent theme that best matches</p>
+      <p class="note">the backend orchestrator routes tasks to the specialist roles that best match</p>
     </section>
 
     <section class="panel frame">

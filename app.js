@@ -3,7 +3,7 @@ const statusEl = $('status');
 const planEl = $('plan');
 const traceEl = $('trace');
 const finalEl = $('final');
-const modeEl = $('mode');
+const modelEl = $('model');
 const runBtn = $('run');
 const promptEl = $('prompt');
 
@@ -45,23 +45,19 @@ async function orchestrate() {
   planEl.textContent = 'loading';
   traceEl.innerHTML = '';
   finalEl.textContent = 'loading';
-  modeEl.textContent = '';
+  modelEl.textContent = '';
   try {
     const res = await fetch('/api/orchestrate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        problem,
-        theme: $('theme').value.trim(),
-        provider: $('provider').value || null,
-      }),
+      body: JSON.stringify({ problem }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || 'request failed');
     planEl.textContent = JSON.stringify(data.plan, null, 2);
     renderTrace(data.trace);
     finalEl.textContent = data.final || 'No synthesis was returned.';
-    modeEl.textContent = `${data.meta?.provider || 'unknown'} · ${(data.meta?.mode || 'unknown').replaceAll('-', ' ')}`;
+    modelEl.textContent = `gemini · ${data.meta?.model || 'model unavailable'}`;
     statusEl.textContent = 'orchestration complete';
   } catch (e) {
     statusEl.textContent = 'error ' + (e.message || e);

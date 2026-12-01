@@ -1,8 +1,7 @@
 """Command-line entry point.
 
-    python run.py --problem "..." --theme "AI for a Smarter Tomorrow"
+    python run.py --problem "..."
     python run.py --problem-file scenarios/problem_template.md
-    python run.py --problem-file scenarios/problem_template.md --offline
     python run.py --list-tools
 """
 
@@ -27,14 +26,6 @@ def build_parser() -> argparse.ArgumentParser:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--problem", help="Problem statement as a string")
     source.add_argument("--problem-file", help="Path to a text/markdown problem statement")
-    parser.add_argument("--theme", default="", help="Competition theme, e.g. 'AI for a Smarter Tomorrow'")
-    parser.add_argument(
-        "--provider",
-        choices=("mock", "openai", "gemini", "openrouter"),
-        help="model provider (default: inferred from environment)",
-    )
-    parser.add_argument("--model", help="Override the model id")
-    parser.add_argument("--offline", action="store_true", help="Force the deterministic offline provider")
     parser.add_argument("--quiet", action="store_true", help="Suppress console trace")
     parser.add_argument("--json", action="store_true", help="Print the run manifest as JSON")
     parser.add_argument("--list-tools", action="store_true", help="Show the approved tool catalogue")
@@ -65,13 +56,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        settings = Settings.from_env(
-            provider=args.provider or None,
-            model=args.model or None,
-            offline=args.offline,
-        )
+        settings = Settings.from_env()
         orchestra = Orchestra(settings, echo=not args.quiet)
-        result = orchestra.run(problem, theme=args.theme)
+        result = orchestra.run(problem)
     except Exception as exc:  # noqa: BLE001
         print(f"\nrun failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1

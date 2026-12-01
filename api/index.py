@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -22,8 +22,6 @@ class OrchestrateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     problem: str = Field(min_length=1, max_length=20_000)
-    theme: str = Field(default="", max_length=500)
-    provider: Literal["mock", "openai", "gemini", "openrouter"] | None = None
 
     @field_validator("problem")
     @classmethod
@@ -32,11 +30,6 @@ class OrchestrateRequest(BaseModel):
         if not value:
             raise ValueError("problem must not be empty")
         return value
-
-    @field_validator("theme")
-    @classmethod
-    def normalize_theme(cls, value: str) -> str:
-        return value.strip()
 
 
 class OrchestrateResponse(BaseModel):
@@ -59,8 +52,8 @@ def health() -> dict[str, str]:
 @app.post("/api/orchestrate", response_model=OrchestrateResponse)
 def orchestrate(request: OrchestrateRequest) -> dict[str, Any]:
     try:
-        settings = Settings.from_env(provider=request.provider)
-        result = Orchestra(settings).run(request.problem, theme=request.theme)
+        settings = Settings.from_env()
+        result = Orchestra(settings).run(request.problem)
     except ValueError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ProviderError as exc:
@@ -79,8 +72,6 @@ def orchestrate(request: OrchestrateRequest) -> dict[str, Any]:
         "trace": result.trace,
         "final": result.final,
         "meta": {
-            "provider": result.provider,
-            "mode": result.mode,
             "model": result.model,
             "duration_seconds": result.duration_seconds,
             "tool_calls": result.tool_calls,

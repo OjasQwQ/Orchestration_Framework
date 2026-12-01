@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import tempfile
@@ -9,7 +10,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from orchestra.config import Settings
-from orchestra.providers import GeminiProvider, ProviderError, create_provider
+from orchestra.providers import GeminiProvider, ProviderError
 
 
 class FakeResponse:
@@ -26,7 +27,7 @@ class FakeResponse:
         return json.dumps(self.payload).encode("utf-8")
 
 
-class ProviderConfigTests(unittest.TestCase):
+class GeminiSettingsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_directory.cleanup)
@@ -35,46 +36,42 @@ class ProviderConfigTests(unittest.TestCase):
         self.env_file_patch.start()
         self.addCleanup(self.env_file_patch.stop)
 
-    def test_selects_gemini_from_key_and_uses_provider_model(self) -> None:
-        with patch.dict(
-            os.environ,
-            {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": "gemini-test"},
-            clear=True,
-        ):
-            settings = Settings.from_env()
-
-        self.assertEqual(settings.provider, "gemini")
-        self.assertEqual(settings.model, "gemini-test")
-        self.assertNotIn("test-key", repr(settings))
-
-    def test_reads_gemini_key_from_env_file(self) -> None:
+    def test_reads_gemini_key_and_model_from_env_file(self) -> None:
         self.env_file.write_text(
-            "ORCHESTRA_PROVIDER=gemini\nGEMINI_API_KEY=file-key\n",
+            "GEMINI_API_KEY=file-key\nGEMINI_MODEL=gemini-test\n",
             encoding="utf-8",
         )
         with patch.dict(os.environ, {}, clear=True):
             settings = Settings.from_env()
 
-        self.assertEqual(settings.provider, "gemini")
         self.assertEqual(settings.api_key, "file-key")
+        self.assertEqual(settings.model, "gemini-test")
+        self.assertNotIn("file-key", repr(settings))
 
-    def test_selects_openrouter_from_key_and_uses_default_endpoint(self) -> None:
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}, clear=True):
+    def test_process_environment_overrides_env_file(self) -> None:
+        self.env_file.write_text(
+            "GEMINI_API_KEY=file-key\nGEMINI_MODEL=file-model\n",
+            encoding="utf-8",
+        )
+        with patch.dict(
+            os.environ,
+            {"GEMINI_API_KEY": "process-key", "GEMINI_MODEL": "process-model"},
+            clear=True,
+        ):
             settings = Settings.from_env()
 
-        self.assertEqual(settings.provider, "openrouter")
-        self.assertEqual(settings.base_url, "https://openrouter.ai/api/v1")
-        self.assertEqual(settings.model, "openai/gpt-4o-mini")
+        self.assertEqual(settings.api_key, "process-key")
+        self.assertEqual(settings.model, "process-model")
 
-    def test_explicit_provider_requires_its_own_key(self) -> None:
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "other-key"}, clear=True):
+    def test_missing_gemini_key_is_explicit(self) -> None:
+        with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(ValueError, "GEMINI_API_KEY"):
-                Settings.from_env(provider="gemini")
+                Settings.from_env()
 
-    def test_offline_setting_overrides_provider_keys(self) -> None:
+    def test_gemini_model_has_current_default(self) -> None:
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}, clear=True):
-            settings = Settings.from_env(offline=True)
-        self.assertEqual(settings.provider, "mock")
+            settings = Settings.from_env()
+        self.assertEqual(settings.model, "gemini-3.5-flash-lite")
 
 
 class GeminiProviderTests(unittest.TestCase):
@@ -126,29 +123,29 @@ class GeminiProviderTests(unittest.TestCase):
             429,
             "rate limited",
             hdrs=None,
-            fp=None,
+            fp=io.BytesIO(
+                b'{"error":{"message":"The supplied key secret-test-key was rate limited"}}'
+            ),
         )
         provider = GeminiProvider(api_key="secret-test-key", model="gemini-test")
 
         with self.assertRaisesRegex(ProviderError, "HTTP 429") as error:
             provider.complete("system", "task")
         self.assertNotIn("secret-test-key", str(error.exception))
+        self.assertIn("[redacted]", str(error.exception))
 
-    @patch("orchestra.providers.OpenAICompatibleProvider")
-    def test_openrouter_uses_openai_compatible_client(self, client: MagicMock) -> None:
-        provider = create_provider(
-            "openrouter",
-            api_key="test-key",
-            model="provider/model",
-            base_url="https://openrouter.ai/api/v1",
+    def test_missing_model_error_includes_provider_diagnostic(self) -> None:
+        error = urllib.error.HTTPError(
+            "https://example.test/generate",
+            404,
+            "not found",
+            hdrs=None,
+            fp=io.BytesIO(b'{"error":{"message":"Model not found"}}'),
         )
-
-        client.assert_called_once_with(
-            api_key="test-key",
-            model="provider/model",
-            base_url="https://openrouter.ai/api/v1",
-        )
-        self.assertIs(provider, client.return_value)
+        with patch("urllib.request.urlopen", side_effect=error):
+            provider = GeminiProvider(api_key="test-key", model="missing-model")
+            with self.assertRaisesRegex(ProviderError, "Model not found"):
+                provider.complete("system", "task")
 
 
 if __name__ == "__main__":

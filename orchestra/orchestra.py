@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from orchestra.config import Settings
-from orchestra.providers import Provider, ProviderResponse, create_provider
+from orchestra.providers import GeminiProvider, Provider, ProviderResponse
 
 
 @dataclass(frozen=True)
@@ -71,9 +71,6 @@ class RunResult:
     run_id: str
     status: str
     problem: str
-    theme: str
-    provider: str
-    mode: str
     model: str
     plan: dict[str, Any]
     results: list[AgentResult]
@@ -95,9 +92,6 @@ class RunResult:
             "run_id": self.run_id,
             "status": self.status,
             "problem": self.problem,
-            "theme": self.theme,
-            "provider": self.provider,
-            "mode": self.mode,
             "model": self.model,
             "plan": self.plan,
             "results": self.trace,
@@ -124,15 +118,10 @@ class Orchestra:
     ) -> None:
         self.settings = settings
         self.echo = echo
-        self.provider = provider or create_provider(
-            settings.provider,
-            api_key=settings.api_key,
-            model=settings.model,
-            base_url=settings.base_url,
-        )
+        self.provider = provider or GeminiProvider(api_key=settings.api_key, model=settings.model)
 
-    def _plan(self, problem: str, theme: str) -> dict[str, Any]:
-        words = set(re.findall(r"[a-z0-9]+", f"{problem} {theme}".lower()))
+    def _plan(self, problem: str) -> dict[str, Any]:
+        words = set(re.findall(r"[a-z0-9]+", problem.lower()))
         ranked = sorted(
             ((_score(agent, words), index, agent) for index, agent in enumerate(AGENTS)),
             key=lambda item: (-item[0], item[1]),
@@ -144,14 +133,12 @@ class Orchestra:
             {
                 "agent": agent.name,
                 "specialty": agent.specialty,
-                "task": f"{agent.instructions}\n\nUser task: {problem}"
-                + (f"\nTheme: {theme}" if theme else ""),
+                "task": f"{agent.instructions}\n\nUser task: {problem}",
             }
             for agent in selected
         ]
         return {
             "goal": problem,
-            "theme": theme,
             "routing": [
                 {"agent": agent.name, "specialty": agent.specialty}
                 for agent in selected
@@ -163,15 +150,14 @@ class Orchestra:
             ],
         }
 
-    def run(self, problem: str, *, theme: str = "") -> RunResult:
+    def run(self, problem: str) -> RunResult:
         problem = problem.strip()
-        theme = theme.strip()
         if not problem:
             raise ValueError("problem must not be empty")
 
         started = datetime.now(timezone.utc)
         run_id = uuid.uuid4().hex
-        plan = self._plan(problem, theme)
+        plan = self._plan(problem)
         results: list[AgentResult] = []
 
         for task in plan["tasks"]:
@@ -196,7 +182,6 @@ class Orchestra:
             user_prompt=json.dumps(
                 {
                     "problem": problem,
-                    "theme": theme,
                     "specialist_outputs": [
                         {"agent": result.agent, "output": result.output}
                         for result in results
@@ -216,22 +201,16 @@ class Orchestra:
             run_dir,
             run_id=run_id,
             problem=problem,
-            theme=theme,
             plan=plan,
             results=results,
             final=final,
             duration=duration,
-            provider=self.settings.provider,
-            mode="offline-simulated" if self.settings.provider == "mock" else self.settings.provider,
             model=self.settings.model,
         )
         return RunResult(
             run_id=run_id,
             status="complete",
             problem=problem,
-            theme=theme,
-            provider=self.settings.provider,
-            mode="offline-simulated" if self.settings.provider == "mock" else self.settings.provider,
             model=self.settings.model,
             plan=plan,
             results=results,
@@ -262,13 +241,10 @@ class Orchestra:
         *,
         run_id: str,
         problem: str,
-        theme: str,
         plan: dict[str, Any],
         results: list[AgentResult],
         final: str,
         duration: float,
-        provider: str,
-        mode: str,
         model: str,
     ) -> list[Path]:
         run_dir.mkdir(parents=True, exist_ok=False)
@@ -277,11 +253,8 @@ class Orchestra:
         manifest = {
             "run_id": run_id,
             "status": "complete",
-            "provider": provider,
-            "mode": mode,
             "model": model,
             "problem": problem,
-            "theme": theme,
             "plan": plan,
             "results": [asdict(result) for result in results],
             "final": final,
@@ -295,7 +268,6 @@ class Orchestra:
             "# Orchestration result",
             "",
             f"**Run:** `{run_id}`  ",
-            f"**Theme:** {theme or 'Not specified'}  ",
             f"**Duration:** {duration:.1f}s",
             "",
             "## Problem",
