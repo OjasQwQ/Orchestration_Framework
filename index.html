@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>agentic ai orchestra</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="grain"></div>
+  <main class="app">
+    <header class="hero frame">
+      <p class="eyebrow">ai for a smarter tomorrow</p>
+      <h1>agentic ai orchestra</h1>
+      <div class="ornament" aria-hidden="true"></div>
+      <p class="sub">enter a task or prompt and the orchestrator will process it, decompose it, and route each part to the matching sub-agent theme</p>
+      <div class="composer">
+        <label class="label" for="prompt">task or prompt</label>
+        <textarea id="prompt" rows="4" placeholder="describe what you want the agents to handle"></textarea>
+        <div class="actions">
+          <button id="run">orchestrate</button>
+          <span id="status" class="status"></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel frame">
+      <div class="row"><h2>architecture</h2><span id="mode" class="pill"></span></div>
+      <div class="flow">
+        <div class="node orchestrator">
+          <div class="node-title">primary orchestrator</div>
+          <div class="node-sub">analyze  decompose  route  verify  synthesize</div>
+        </div>
+        <div class="spokes">
+          <div class="node">
+            <div class="node-title">research and data</div>
+            <div class="node-sub">facts  context  risks</div>
+          </div>
+          <div class="node">
+            <div class="node-title">strategy and design</div>
+            <div class="node-sub">workflow  structure  experience</div>
+          </div>
+          <div class="node">
+            <div class="node-title">execution and action</div>
+            <div class="node-sub">outputs  steps  metrics</div>
+          </div>
+        </div>
+      </div>
+      <p class="note">tasks are processed by the backend orchestrator and routed to the sub-agent theme that best matches</p>
+    </section>
+
+    <section class="panel frame">
+      <h2>plan and routing</h2>
+      <pre id="plan" class="box">the orchestration plan will appear here</pre>
+    </section>
+
+    <section class="panel frame">
+      <h2>agent trace</h2>
+      <div id="trace" class="trace"></div>
+    </section>
+
+    <section class="panel frame">
+      <h2>final synthesis</h2>
+      <pre id="final" class="box">awaiting synthesis</pre>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
