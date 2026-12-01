@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from orchestra.config import Settings
 from orchestra.orchestra import Orchestra
+from orchestra.providers import ProviderError
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +23,7 @@ class OrchestrateRequest(BaseModel):
 
     problem: str = Field(min_length=1, max_length=20_000)
     theme: str = Field(default="", max_length=500)
+    provider: Literal["mock", "openai", "gemini", "openrouter"] | None = None
 
     @field_validator("problem")
     @classmethod
@@ -57,9 +59,12 @@ def health() -> dict[str, str]:
 @app.post("/api/orchestrate", response_model=OrchestrateResponse)
 def orchestrate(request: OrchestrateRequest) -> dict[str, Any]:
     try:
-        result = Orchestra(Settings.from_env()).run(request.problem, theme=request.theme)
+        settings = Settings.from_env(provider=request.provider)
+        result = Orchestra(settings).run(request.problem, theme=request.theme)
     except ValueError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Orchestration failed")
         raise HTTPException(
@@ -74,6 +79,7 @@ def orchestrate(request: OrchestrateRequest) -> dict[str, Any]:
         "trace": result.trace,
         "final": result.final,
         "meta": {
+            "provider": result.provider,
             "mode": result.mode,
             "model": result.model,
             "duration_seconds": result.duration_seconds,

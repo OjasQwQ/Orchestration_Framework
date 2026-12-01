@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--theme", default="", help="Competition theme, e.g. 'AI for a Smarter Tomorrow'")
     parser.add_argument(
         "--provider",
-        choices=("mock", "openai"),
+        choices=("mock", "openai", "gemini", "openrouter"),
         help="model provider (default: inferred from environment)",
     )
     parser.add_argument("--model", help="Override the model id")

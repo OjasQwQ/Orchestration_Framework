@@ -72,6 +72,7 @@ class RunResult:
     status: str
     problem: str
     theme: str
+    provider: str
     mode: str
     model: str
     plan: dict[str, Any]
@@ -95,6 +96,7 @@ class RunResult:
             "status": self.status,
             "problem": self.problem,
             "theme": self.theme,
+            "provider": self.provider,
             "mode": self.mode,
             "model": self.model,
             "plan": self.plan,
@@ -219,7 +221,8 @@ class Orchestra:
             results=results,
             final=final,
             duration=duration,
-            mode="offline-simulated" if self.settings.provider == "mock" else "openai",
+            provider=self.settings.provider,
+            mode="offline-simulated" if self.settings.provider == "mock" else self.settings.provider,
             model=self.settings.model,
         )
         return RunResult(
@@ -227,7 +230,8 @@ class Orchestra:
             status="complete",
             problem=problem,
             theme=theme,
-            mode="offline-simulated" if self.settings.provider == "mock" else "openai",
+            provider=self.settings.provider,
+            mode="offline-simulated" if self.settings.provider == "mock" else self.settings.provider,
             model=self.settings.model,
             plan=plan,
             results=results,
@@ -263,6 +267,7 @@ class Orchestra:
         results: list[AgentResult],
         final: str,
         duration: float,
+        provider: str,
         mode: str,
         model: str,
     ) -> list[Path]:
@@ -272,6 +277,7 @@ class Orchestra:
         manifest = {
             "run_id": run_id,
             "status": "complete",
+            "provider": provider,
             "mode": mode,
             "model": model,
             "problem": problem,

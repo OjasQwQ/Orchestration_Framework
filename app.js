@@ -50,14 +50,18 @@ async function orchestrate() {
     const res = await fetch('/api/orchestrate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ problem, theme: $('theme').value.trim() }),
+      body: JSON.stringify({
+        problem,
+        theme: $('theme').value.trim(),
+        provider: $('provider').value || null,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || 'request failed');
     planEl.textContent = JSON.stringify(data.plan, null, 2);
     renderTrace(data.trace);
     finalEl.textContent = data.final || 'No synthesis was returned.';
-    modeEl.textContent = (data.meta?.mode || 'unknown').replaceAll('-', ' ');
+    modeEl.textContent = `${data.meta?.provider || 'unknown'} · ${(data.meta?.mode || 'unknown').replaceAll('-', ' ')}`;
     statusEl.textContent = 'orchestration complete';
   } catch (e) {
     statusEl.textContent = 'error ' + (e.message || e);

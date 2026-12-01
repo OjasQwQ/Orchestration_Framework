@@ -19,6 +19,14 @@
         <textarea id="prompt" rows="4" placeholder="describe what you want the agents to handle"></textarea>
         <label class="label" for="theme">theme (optional)</label>
         <input id="theme" type="text" maxlength="500" placeholder="e.g. ai for a smarter tomorrow" />
+        <label class="label" for="provider">model provider</label>
+        <select id="provider">
+          <option value="">server default</option>
+          <option value="gemini">google gemini</option>
+          <option value="openrouter">openrouter</option>
+          <option value="openai">openai</option>
+          <option value="mock">offline simulation</option>
+        </select>
         <div class="actions">
           <button id="run">orchestrate</button>
           <span id="status" class="status" aria-live="polite"></span>

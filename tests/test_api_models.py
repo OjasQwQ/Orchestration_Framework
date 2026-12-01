@@ -21,6 +21,14 @@ class ApiRequestTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             OrchestrateRequest(problem="hello", api_key="not-accepted")
 
+    def test_accepts_selected_provider(self) -> None:
+        request = OrchestrateRequest(problem="hello", provider="gemini")
+        self.assertEqual(request.provider, "gemini")
+
+    def test_rejects_unknown_provider(self) -> None:
+        with self.assertRaises(ValidationError):
+            OrchestrateRequest(problem="hello", provider="unknown")
+
 
 if __name__ == "__main__":
     unittest.main()

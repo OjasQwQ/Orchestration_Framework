@@ -60,6 +60,7 @@ class OrchestraTests(unittest.TestCase):
             ).run("Analyze and implement a safe workflow", theme="AI")
 
             self.assertEqual(result.status, "complete")
+            self.assertEqual(result.provider, "mock")
             self.assertEqual(len(result.results), 3)
             self.assertEqual(result.mode, "offline-simulated")
             self.assertTrue(all(path.is_file() for path in result.artifacts))
