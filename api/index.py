@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from orchestra.config import Settings
@@ -42,6 +43,7 @@ class OrchestrateResponse(BaseModel):
 
 
 app = FastAPI(title="Agentic AI Orchestra", version="0.1.0")
+app.mount("/assets", StaticFiles(directory=PROJECT_ROOT / "assets"), name="assets")
 
 
 @app.get("/api/health")

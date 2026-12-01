@@ -49,7 +49,7 @@ class OrchestraTests(unittest.TestCase):
 
         self.assertEqual(
             [item["agent"] for item in plan["routing"]],
-            ["strategy and design", "execution and action"],
+            ["Strategy and design", "Execution and action"],
         )
         self.assertNotIn("theme", plan)
 

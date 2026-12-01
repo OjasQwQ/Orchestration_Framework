@@ -3,65 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>agentic ai orchestra</title>
+  <title>Agentic AI Orchestra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="grain"></div>
   <main class="app">
-    <header class="hero frame">
-      <p class="eyebrow">ai for a smarter tomorrow</p>
-      <h1>agentic ai orchestra</h1>
-      <div class="ornament" aria-hidden="true"></div>
-      <p class="sub">enter a task or prompt and the orchestrator will route it to specialist agents, verify their work, and synthesize a response</p>
-      <div class="composer">
-        <label class="label" for="prompt">task or prompt</label>
-        <textarea id="prompt" rows="4" placeholder="describe what you want the agents to handle"></textarea>
-        <div class="actions">
-          <button id="run">orchestrate</button>
-          <span id="status" class="status" aria-live="polite"></span>
+    <header class="hero">
+      <div class="hero-intro">
+        <div class="hero-copy">
+          <p class="eyebrow">AI for a Smarter Tomorrow</p>
+          <h1>Agentic AI Orchestra</h1>
+          <p class="sub">Give the orchestra a task. Specialist agents will work in concert, and the orchestrator will synthesize their results.</p>
+        </div>
+        <div class="collage" role="group" aria-label="Illustration collage">
+          <figure class="collage-panel collage-first">
+            <img src="/assets/collage-panel-one.png" alt="A blue-toned abstract figure surrounded by radiating patterns" />
+          </figure>
+          <figure class="collage-panel collage-second">
+            <img src="/assets/collage-panel-two.png" alt="A blue-toned portrait in a helmet" />
+          </figure>
+          <figure class="collage-panel collage-third">
+            <img src="/assets/collage-panel-three.png" alt="A figure beside a glowing sun and geometric architecture" />
+          </figure>
         </div>
       </div>
     </header>
 
+    <section class="composer frame">
+      <label class="label" for="prompt">Task or prompt</label>
+      <textarea id="prompt" rows="4" placeholder="Describe what you want the agents to handle"></textarea>
+      <div class="actions">
+        <button id="run">Orchestrate</button>
+        <span id="status" class="status" aria-live="polite"></span>
+      </div>
+    </section>
+
     <section class="panel frame">
-      <div class="row"><h2>architecture</h2><span id="model" class="pill">gemini</span></div>
+      <div class="row"><h2>Architecture</h2><span id="model" class="pill">Gemini</span></div>
       <div class="flow">
         <div class="node orchestrator">
-          <div class="node-title">primary orchestrator</div>
-          <div class="node-sub">analyze  decompose  route  verify  synthesize</div>
+          <div class="node-title">Primary orchestrator</div>
+          <div class="node-sub">Analyze · Decompose · Route · Verify · Synthesize</div>
         </div>
         <div class="spokes">
           <div class="node">
-            <div class="node-title">research and data</div>
-            <div class="node-sub">facts  context  risks</div>
+            <div class="node-title">Research and data</div>
+            <div class="node-sub">Facts · Context · Risks</div>
           </div>
           <div class="node">
-            <div class="node-title">strategy and design</div>
-            <div class="node-sub">workflow  structure  experience</div>
+            <div class="node-title">Strategy and design</div>
+            <div class="node-sub">Workflow · Structure · Experience</div>
           </div>
           <div class="node">
-            <div class="node-title">execution and action</div>
-            <div class="node-sub">outputs  steps  metrics</div>
+            <div class="node-title">Execution and action</div>
+            <div class="node-sub">Outputs · Steps · Metrics</div>
           </div>
         </div>
       </div>
-      <p class="note">the backend orchestrator routes tasks to the specialist roles that best match</p>
+      <p class="note">The orchestrator routes each task to the specialist roles that best match.</p>
     </section>
 
     <section class="panel frame">
-      <h2>plan and routing</h2>
-      <pre id="plan" class="box">the orchestration plan will appear here</pre>
+      <h2>Plan and routing</h2>
+      <pre id="plan" class="box">The orchestration plan will appear here.</pre>
     </section>
 
     <section class="panel frame">
-      <h2>agent trace</h2>
+      <h2>Agent trace</h2>
       <div id="trace" class="trace"></div>
     </section>
 
     <section class="panel frame">
-      <h2>final synthesis</h2>
-      <pre id="final" class="box">awaiting synthesis</pre>
+      <h2>Final synthesis</h2>
+      <pre id="final" class="box">Awaiting synthesis.</pre>
     </section>
   </main>
   <script src="/app.js"></script>

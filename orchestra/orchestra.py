@@ -24,7 +24,7 @@ class Agent:
 
 AGENTS = (
     Agent(
-        name="research and data",
+        name="Research and data",
         specialty="facts, context, evidence, and risks",
         instructions="Identify relevant facts, assumptions, uncertainties, and risks. "
         "Separate known information from what must be verified.",
@@ -34,7 +34,7 @@ AGENTS = (
         ),
     ),
     Agent(
-        name="strategy and design",
+        name="Strategy and design",
         specialty="workflows, solution structure, and experience",
         instructions="Develop a coherent approach, architecture, or workflow. Explain "
         "important trade-offs and how the proposed solution should fit together.",
@@ -44,7 +44,7 @@ AGENTS = (
         ),
     ),
     Agent(
-        name="execution and action",
+        name="Execution and action",
         specialty="concrete outputs, implementation steps, and metrics",
         instructions="Turn the task into concrete deliverables and ordered actions. "
         "Include practical acceptance criteria or metrics where useful.",

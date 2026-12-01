@@ -7,19 +7,23 @@ const modelEl = $('model');
 const runBtn = $('run');
 const promptEl = $('prompt');
 
+function capitalize(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 function renderTrace(trace) {
   traceEl.innerHTML = '';
   (trace || []).forEach((t) => {
     const card = document.createElement('div');
     card.className = 'card';
     const title = document.createElement('h4');
-    title.textContent = t.agent || 'agent';
+    title.textContent = capitalize(t.agent || 'agent');
     const task = document.createElement('div');
     task.className = 'meta';
     task.textContent = t.task || '';
     const badges = document.createElement('div');
     badges.className = 'badges';
-    [t.status || 'unknown', `tools: ${(t.tool_calls || []).join(', ') || 'none'}`]
+    [capitalize(t.status || 'unknown'), `Tools: ${(t.tool_calls || []).join(', ') || 'None'}`]
       .forEach((label) => {
         const badge = document.createElement('span');
         badge.className = 'badge';
@@ -36,15 +40,15 @@ function renderTrace(trace) {
 async function orchestrate() {
   const problem = promptEl.value.trim();
   if (!problem) {
-    statusEl.textContent = 'enter a task before orchestrating';
+    statusEl.textContent = 'Enter a task before orchestrating.';
     promptEl.focus();
     return;
   }
   runBtn.disabled = true;
-  statusEl.textContent = 'orchestrator analyzing, routing, verifying, and synthesizing';
-  planEl.textContent = 'loading';
+  statusEl.textContent = 'The orchestrator is analyzing, routing, verifying, and synthesizing.';
+  planEl.textContent = 'Loading...';
   traceEl.innerHTML = '';
-  finalEl.textContent = 'loading';
+  finalEl.textContent = 'Loading...';
   modelEl.textContent = '';
   try {
     const res = await fetch('/api/orchestrate', {
@@ -57,10 +61,10 @@ async function orchestrate() {
     planEl.textContent = JSON.stringify(data.plan, null, 2);
     renderTrace(data.trace);
     finalEl.textContent = data.final || 'No synthesis was returned.';
-    modelEl.textContent = `gemini · ${data.meta?.model || 'model unavailable'}`;
-    statusEl.textContent = 'orchestration complete';
+    modelEl.textContent = `Gemini · ${data.meta?.model || 'Model unavailable'}`;
+    statusEl.textContent = 'Orchestration complete.';
   } catch (e) {
-    statusEl.textContent = 'error ' + (e.message || e);
+    statusEl.textContent = 'Error: ' + (e.message || e);
   } finally {
     runBtn.disabled = false;
   }
